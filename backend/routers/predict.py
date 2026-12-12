@@ -3,6 +3,7 @@ ETA Prediction & Real-time Transit Serving API Router.
 Exposes confidence-banded arrival predictions and corridor delay diagrams.
 """
 
+import logging
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -19,6 +20,7 @@ from src.db.repositories.route_repo import RouteRepository, StopRepository
 
 
 router = APIRouter(prefix="/predict", tags=["ETA Predictor"])
+logger = logging.getLogger(__name__)
 
 
 class PredictEtaRequest(BaseModel):
@@ -125,6 +127,7 @@ def get_predicted_eta(
         )
         return PredictEtaResponse(**result)
     except ValueError as exc:
+        logger.warning("POST /api/predict/eta 400: %s (route=%s, stop=%s)", exc, route_no, stop_code)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"detail": str(exc), "code": "PREDICTION_FAILED"},
